@@ -4,6 +4,8 @@
 #include "arvore.h"
 
 
+static bool insere_rec(curso** atual, curso* novo);
+static void libera_alunos(curso* c);
 
 struct Aluno
 {
@@ -60,7 +62,7 @@ curso* cria_curso(int abb, const char* nome, const char* centro){
     return c;
 }
 
-bool insere_rec(curso** atual, curso* novo){
+static bool insere_rec(curso** atual, curso* novo){
     if (*atual == NULL){
         *atual = novo;
         return true;
@@ -74,11 +76,13 @@ bool insere_rec(curso** atual, curso* novo){
         return insere_rec(&(*atual)->dir, novo);
     }
 
+    free(novo);
     return false;
 }
 
 bool insere_curso(arv_c* arvore, curso* novo){
     if (novo == NULL || arvore == NULL){
+        free(novo);
         return false;
     }
 
@@ -146,6 +150,7 @@ aluno* cria_aluno(int matricula, const char* nome, int ano){
 
 bool insere_aluno(curso* c, aluno* novo){
     if(c == NULL || novo == NULL){
+        free(novo);
         return false;
     }
 
@@ -159,6 +164,7 @@ bool insere_aluno(curso* c, aluno* novo){
 
     if(atual != NULL && atual->matricula == novo->matricula){
         printf("Matricula repetida\n");
+        free(novo);
         return false;
     }
 
@@ -229,13 +235,62 @@ bool remove_aluno(curso* c, int matricula){
     return false;
 }
 
-bool remove_cursos_rec(curso* c, int codigo){
-    if(c == NULL){
-        return;
+
+bool remove_cursos_rec(curso** atual, int codigo){
+    if(*atual == NULL){
+        return false;
     }
 
-}
+    if(codigo < (*atual)->ABB){
+        return remove_cursos_rec(&(*atual)->esq, codigo);
+    }
 
+    if(codigo > (*atual)->ABB){
+        return remove_cursos_rec(&(*atual)->dir, codigo);
+    }
+
+    curso* removido = *atual;
+
+    if(removido->esq == NULL || removido->dir == NULL){
+
+        curso* filho;
+
+        if(removido->esq != NULL){
+            filho = removido->esq;
+        }
+        else{
+            filho = removido->dir;
+        }
+
+        *atual = filho;
+
+        libera_alunos(removido);
+        free(removido);
+
+        return true;
+    }
+
+
+    curso** p_sucessor = &removido->dir;
+
+    while((*p_sucessor)->esq != NULL){
+        p_sucessor = &(*p_sucessor)->esq;
+    }
+
+    curso* sucessor = *p_sucessor;
+
+    *p_sucessor = sucessor->dir;
+
+    sucessor->esq = removido->esq;
+    sucessor->dir = removido->dir;
+
+    *atual = sucessor;
+
+    libera_alunos(removido);
+    free(removido);
+
+    return true;
+}
 bool remove_curso(arv_c* arvore, int codigo){
     if (arvore == NULL )
     {
@@ -247,5 +302,17 @@ bool remove_curso(arv_c* arvore, int codigo){
         printf("Arvore vazia\n");
         return false;
     }
-    remove_cursos_rec(arvore->raiz, codigo);
+    return remove_cursos_rec(&arvore->raiz, codigo);
+}
+
+static void libera_alunos(curso* c){
+    aluno* a = c->alunos.inicio;
+
+    while(a != NULL){
+        aluno* proximo = a->prox;
+        free(a);
+        a = proximo;
+    }
+
+    c->alunos.inicio = NULL;
 }

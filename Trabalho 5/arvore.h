@@ -2,11 +2,15 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
+#ifndef ARVORE_H
+#define ARVORE_H
 
 typedef struct Curso curso;
 typedef struct Aluno aluno;
 typedef struct arv_curso arv_c;
 typedef struct Lista lista_alunos;
+
+#endif
 
 
 arv_c* inicializa_arvore(void);
@@ -15,12 +19,10 @@ curso* busca_curso(arv_c* arvore, int codigo);
 aluno* cria_aluno(int matricula, const char* nome, int ano);
 
 bool insere_curso(arv_c* arvore, curso* novo);
-bool insere_rec(curso** atual, curso* novo);
 bool insere_aluno(curso* c, aluno* novo);
 bool remove_aluno(curso* c, int matricula);
 bool remove_curso(arv_c* arvore, int codigo);
-bool remove_cursos_rec(curso* c, int codigo);
-
+bool remove_cursos_rec(curso** c, int codigo);
 
 void imprime_cursos(arv_c* arvore);
 void imprime_cursos_rec(curso* atual);
