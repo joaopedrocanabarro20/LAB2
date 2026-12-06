@@ -173,3 +173,79 @@ bool insere_aluno(curso* c, aluno* novo){
 
     return true;
 }
+
+void imprime_alunos(curso* c){
+    if(c==NULL){
+        printf("Curso não existe!\n");
+        return;
+    }
+    if(c->alunos.inicio == NULL){
+        printf("Nenhum Aluno Matriculado\n");
+        return;
+    }
+    aluno* a = c->alunos.inicio;
+    while (a != NULL)
+    {
+        printf("Matricula: %d\n", a->matricula);
+        printf("Nome: %s\n", a->nome);
+        printf("Ano de ingresso: %d\n\n", a->ano_ingresso);
+
+        a=a->prox;
+    }
+}
+
+bool remove_aluno(curso* c, int matricula){
+    if(c == NULL){
+        printf("Curso não existe!\n");
+        return false;
+    }
+    if(c->alunos.inicio == NULL){
+        printf("Nenhum Aluno Matriculado\n");
+        return false;
+    }
+    aluno* a = c->alunos.inicio;
+    aluno* ant = NULL;
+    if (a->matricula == matricula)
+    {
+        c->alunos.inicio = a->prox;
+        free(a);
+        printf("Aluno removido!\n");
+        return true;
+    }
+    
+    while (a != NULL)
+    {
+        if (a->matricula == matricula)
+        {
+            ant->prox = a->prox;
+            free(a);
+            printf("Aluno removido!\n");
+            return true;
+        }
+        ant = a;
+        a = a->prox;
+    }
+    printf("Aluno não encontrado!\n");
+    return false;
+}
+
+bool remove_cursos_rec(curso* c, int codigo){
+    if(c == NULL){
+        return;
+    }
+
+}
+
+bool remove_curso(arv_c* arvore, int codigo){
+    if (arvore == NULL )
+    {
+        printf("Arvore inexistente\n");
+        return false;
+    }
+    if (arvore->raiz == NULL)
+    {
+        printf("Arvore vazia\n");
+        return false;
+    }
+    remove_cursos_rec(arvore->raiz, codigo);
+}
