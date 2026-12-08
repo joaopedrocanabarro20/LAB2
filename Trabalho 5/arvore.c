@@ -3,9 +3,10 @@
 #include <string.h>
 #include "arvore.h"
 
-
 static bool insere_rec(curso** atual, curso* novo);
 static void libera_alunos(curso* c);
+static void imprime_vinculos_rec(curso* atual);
+static void libera_arvore_rec(curso* atual);
 
 struct Aluno
 {
@@ -16,7 +17,7 @@ struct Aluno
 };
 
 struct Lista{
-    aluno* inicio;  
+    aluno* inicio;
 };
 
 struct Curso
@@ -34,7 +35,6 @@ struct Curso
 struct arv_curso{
     curso* raiz;
 };
-
 
 arv_c* inicializa_arvore(void){
     arv_c* arvore = malloc(sizeof(arv_c));
@@ -88,7 +88,8 @@ bool insere_curso(arv_c* arvore, curso* novo){
 
     return insere_rec(&arvore->raiz, novo);
 }
-curso* busca_curso_rec(curso* c, int codigo){
+
+static curso* busca_curso_rec(curso* c, int codigo){
     if (c == NULL)
     {
         return NULL;
@@ -98,19 +99,18 @@ curso* busca_curso_rec(curso* c, int codigo){
     }
     if (c->ABB > codigo)
     {
-        return busca_curso_rec(c->esq, codigo);    
+        return busca_curso_rec(c->esq, codigo);
     }
-    else if(c->ABB < codigo){
-        return busca_curso_rec(c->dir,codigo);
-    }
-    return NULL;
+    return busca_curso_rec(c->dir, codigo);
 }
+
 curso* busca_curso(arv_c* arvore, int codigo){
     if(arvore == NULL || arvore->raiz == NULL){
         return NULL;
     }
     return busca_curso_rec(arvore->raiz, codigo);
 }
+
 void imprime_cursos_rec(curso* atual){
     if (atual == NULL)
     {
@@ -122,6 +122,7 @@ void imprime_cursos_rec(curso* atual){
     printf("Centro: %s\n\n", atual->centro);
     imprime_cursos_rec(atual->dir);
 }
+
 void imprime_cursos(arv_c* arvore){
     if (arvore == NULL )
     {
@@ -135,6 +136,7 @@ void imprime_cursos(arv_c* arvore){
     }
     imprime_cursos_rec(arvore->raiz);
 }
+
 aluno* cria_aluno(int matricula, const char* nome, int ano){
     aluno* a = malloc(sizeof(aluno));
     if(a == NULL){
@@ -218,7 +220,7 @@ bool remove_aluno(curso* c, int matricula){
         printf("Aluno removido!\n");
         return true;
     }
-    
+
     while (a != NULL)
     {
         if (a->matricula == matricula)
@@ -234,7 +236,6 @@ bool remove_aluno(curso* c, int matricula){
     printf("Aluno não encontrado!\n");
     return false;
 }
-
 
 bool remove_cursos_rec(curso** atual, int codigo){
     if(*atual == NULL){
@@ -270,7 +271,6 @@ bool remove_cursos_rec(curso** atual, int codigo){
         return true;
     }
 
-
     curso** p_sucessor = &removido->dir;
 
     while((*p_sucessor)->esq != NULL){
@@ -279,10 +279,11 @@ bool remove_cursos_rec(curso** atual, int codigo){
 
     curso* sucessor = *p_sucessor;
 
-    *p_sucessor = sucessor->dir;
-
+    if(sucessor != removido->dir){
+        *p_sucessor = sucessor->dir;
+        sucessor->dir = removido->dir;
+    }
     sucessor->esq = removido->esq;
-    sucessor->dir = removido->dir;
 
     *atual = sucessor;
 
@@ -291,6 +292,7 @@ bool remove_cursos_rec(curso** atual, int codigo){
 
     return true;
 }
+
 bool remove_curso(arv_c* arvore, int codigo){
     if (arvore == NULL )
     {
@@ -315,4 +317,48 @@ static void libera_alunos(curso* c){
     }
 
     c->alunos.inicio = NULL;
+}
+
+static void imprime_vinculos_rec(curso* atual){
+    if(atual == NULL){
+        return;
+    }
+    imprime_vinculos_rec(atual->esq);
+
+    for(aluno* a = atual->alunos.inicio; a != NULL; a = a->prox){
+        printf("Matricula: %d | Aluno: %s | Curso: %s | Centro: %s\n",
+               a->matricula, a->nome, atual->nome, atual->centro);
+    }
+
+    imprime_vinculos_rec(atual->dir);
+}
+
+void imprime_vinculos(arv_c* arvore){
+    if(arvore == NULL){
+        printf("Arvore inexistente\n");
+        return;
+    }
+    if(arvore->raiz == NULL){
+        printf("Arvore vazia\n");
+        return;
+    }
+    imprime_vinculos_rec(arvore->raiz);
+}
+
+static void libera_arvore_rec(curso* atual){
+    if(atual == NULL){
+        return;
+    }
+    libera_arvore_rec(atual->esq);
+    libera_arvore_rec(atual->dir);
+    libera_alunos(atual);
+    free(atual);
+}
+
+void libera_arvore(arv_c* arvore){
+    if(arvore == NULL){
+        return;
+    }
+    libera_arvore_rec(arvore->raiz);
+    free(arvore);
 }
